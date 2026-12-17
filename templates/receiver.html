@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Análisis de correos · Ertpo External Attackers{% endblock %}
+{% block body_class %}analysis-theme{% endblock %}
+{% block content %}
+<section class="page-heading compact-heading">
+  <div>
+    <div class="eyebrow">CENTRO DE ANÁLISIS · RONDA ACTUAL</div>
+    <h1>Análisis de correos</h1>
+    <p>Examinar mensajes y detectar amenazas. Selecciona un mensaje para abrirlo en el visor.</p>
+    <p id="review-progress" class="review-progress" role="status" aria-live="polite">Cargando el progreso de revisión…</p>
+    <p class="review-guidance">Los mensajes pendientes aparecen sin una clasificación previa; inspecciona el contenido y los enlaces antes de decidir.</p>
+  </div>
+</section>
+
+<div class="analysis-layout">
+  <section class="panel inbox-panel" aria-label="Lista de mensajes">
+    <div class="inbox-toolbar">
+      <div><h2>Mensajes recibidos</h2><p id="inbox-count" class="panel-caption">Cargando mensajes…</p></div>
+      <button id="clear-inbox" class="quiet-button" type="button">Limpiar ronda</button>
+    </div>
+    <form id="filters" class="filter-grid">
+      <label for="review-state-filter">Estado de revisión</label>
+      <select id="review-state-filter" name="review_state">
+        <option value="">Todos los mensajes</option>
+        <option value="pending">Sin revisar</option>
+        <option value="safe">Seguro</option>
+        <option value="warning">Advertencia</option>
+        <option value="quarantined">Cuarentena</option>
+        <option value="blocked">Bloqueado</option>
+        <option value="released">Liberado de cuarentena</option>
+        <option value="compromised">Comprometido por clic</option>
+        <option value="reviewed">Revisado</option>
+      </select>
+    </form>
+    <div id="email-list" class="email-list" role="list" aria-label="Correos de la ronda">
+      <p class="empty-state">Cargando mensajes…</p>
+    </div>
+  </section>
+
+  <section id="email-detail" class="panel inspection-panel" aria-live="polite" aria-label="Visor e inspección del correo">
+    <div class="inspection-empty">
+      <span class="empty-icon" aria-hidden="true">✉</span>
+      <h2>Visor de correo</h2>
+      <p>Selecciona un mensaje de la lista para revisar remitente, contenido, enlaces y adjunto emulado.</p>
+    </div>
+  </section>
+</div>
+
+<dialog id="link-verdict" class="verdict-dialog" aria-labelledby="verdict-title">
+  <form method="dialog" class="dialog-close"><button class="quiet-button" aria-label="Cerrar veredicto">Cerrar</button></form>
+  <div id="verdict-content"></div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/receiver.js') }}" defer></script>{% endblock %}

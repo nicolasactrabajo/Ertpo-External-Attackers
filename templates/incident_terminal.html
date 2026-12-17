@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Contención de incidente · Ertpo External Attackers</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="incident-page">
+  <main class="incident-app"
+        data-email-id="{{ email.id }}"
+        data-category="{{ email.ground_truth_label }}"
+        data-level="{{ incident_profile.level }}"
+        data-duration="{{ incident_profile.duration_seconds }}"
+        data-lesson="{{ incident_lesson }}">
+    <header class="incident-heading">
+      <a class="incident-back-link" href="{{ url_for('analytics') }}">← Resultados y métricas</a>
+      <div class="eyebrow">ENTORNO WEB AISLADO · EJERCICIO DEFENSIVO</div>
+      <h1>Simulador de respuesta a incidentes</h1>
+      <p id="incident-level-label">Nivel {{ incident_profile.level }} — {{ incident_profile.name }}</p>
+    </header>
+
+    <section class="incident-critical" role="alert">
+      <span class="critical-mark" aria-hidden="true">!</span>
+      <div>
+        <strong>INCIDENTE SIMULADO · ACTIVIDAD CRÍTICA</strong>
+        <p>{{ incident_profile.summary }} El correo asociado es “{{ email.subject }}”. Todo ocurre dentro de este ejercicio; no se ejecuta software ni se modifica el sistema.</p>
+      </div>
+    </section>
+
+    <section class="incident-context panel" aria-label="Contexto del ejercicio">
+      <div><span>MENSAJE</span><strong>{{ email.subject }}</strong></div>
+      <div><span>REMITENTE FICTICIO</span><strong>{{ email.sender }}</strong></div>
+      <div><span>ESCENARIO</span><strong>{{ threat_name }}</strong></div>
+    </section>
+
+    <section class="incident-objectives panel" aria-label="Objetivos y progreso del nivel">
+      <div class="incident-objectives-heading">
+        <h2>Objetivos de contención</h2>
+        <strong id="incident-progress-label" aria-live="polite"></strong>
+      </div>
+      <ul id="incident-objectives-list"></ul>
+      <p id="incident-simulation-status" class="incident-simulation-status" aria-live="polite"></p>
+    </section>
+
+    <section class="terminal-window" aria-label="Terminal interactiva simulada">
+      <header class="terminal-bar">
+        <div class="terminal-brand"><span class="terminal-light"></span><span class="terminal-light"></span><span class="terminal-light"></span><strong>Ertpo External Attackers · CONSOLA DE PRÁCTICA</strong></div>
+        <div class="incident-timer" aria-label="Tiempo restante">
+          <span>TIEMPO RESTANTE</span>
+          <strong id="incident-timer" role="timer" aria-live="polite">{{ "%02d:%02d"|format(incident_profile.duration_seconds // 60, incident_profile.duration_seconds % 60) }}</strong>
+        </div>
+      </header>
+      <div class="terminal-stage">
+        <div class="terminal-tools">
+          <span>Consola aislada · comandos de práctica</span>
+          <button id="guide-open" class="guide-launch-button" type="button">Guía de Contraataque</button>
+        </div>
+        <div id="terminal-output" class="terminal-output" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <form id="terminal-form" class="terminal-form" autocomplete="off">
+          <label class="sr-only" for="terminal-command">Comando de práctica</label>
+          <span class="terminal-prompt" aria-hidden="true">sim@ertpo-external-attackers:~$</span>
+          <input id="terminal-command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="terminal-hint">
+          <button id="terminal-submit" type="submit">Ejecutar</button>
+        </form>
+        <p id="terminal-hint" class="terminal-hint">Consola ficticia: solo reconoce los comandos indicados en <code>help</code>.</p>
+      </div>
+    </section>
+
+    <dialog id="dfir-guide" class="guide-modal" aria-labelledby="guide-heading">
+      <header class="guide-modal-header">
+        <div>
+          <span class="eyebrow">Ertpo External Attackers · MATERIAL DE APOYO</span>
+          <h2 id="guide-heading">Guía de Contraataque</h2>
+        </div>
+        <button id="guide-close" class="guide-close-button" type="button" aria-label="Cerrar guía">×</button>
+      </header>
+      <div class="guide-layout">
+        <nav id="guide-tabs" class="guide-tabs" role="tablist" aria-label="Tipos de amenaza">
+          {% for slug, guide_profile in incident_profiles.items() %}
+          <button id="guide-tab-{{ slug }}" type="button" role="tab" data-guide-tab="{{ slug }}" data-level="{{ guide_profile.level }}" data-duration="{{ guide_profile.duration_seconds }}" aria-selected="{{ 'true' if slug == email.ground_truth_label else 'false' }}" aria-controls="guide-panel" tabindex="{{ '0' if slug == email.ground_truth_label else '-1' }}">{{ guide_profile.name }}</button>
+          {% endfor %}
+        </nav>
+        <section id="guide-panel" class="guide-panel" role="tabpanel" aria-labelledby="guide-tab-{{ email.ground_truth_label }}" tabindex="0">
+          <span id="guide-level" class="guide-level"></span>
+          <p class="guide-framework-note">Fase(s) de referencia · NIST SP 800-61: <span id="guide-response-phase"></span></p>
+          <h3 id="guide-threat-title"></h3>
+          <div class="guide-detail-grid">
+            <article class="guide-detail">
+              <h4>Cómo funciona</h4>
+              <p id="guide-how-works"></p>
+            </article>
+            <article class="guide-detail">
+              <h4>Cómo te ataca</h4>
+              <p id="guide-how-attacks"></p>
+            </article>
+            <article class="guide-detail">
+              <h4>Consecuencias si no se contiene</h4>
+              <p id="guide-consequences"></p>
+            </article>
+            <article class="guide-detail guide-detail-steps">
+              <h4>Paso a paso en el simulador</h4>
+              <ol id="guide-steps"></ol>
+            </article>
+          </div>
+        </section>
+      </div>
+      <p class="guide-safety-note"><strong>Nota de seguridad:</strong> Este ejercicio está 100% aislado en el navegador. Los comandos solo actualizan la simulación; no acceden al sistema operativo, modifican archivos ni realizan conexiones externas.</p>
+    </dialog>
+
+    <dialog id="incident-result" class="incident-result-overlay"
+            aria-labelledby="incident-result-title"
+            aria-describedby="incident-result-description incident-result-lesson">
+      <section class="incident-result-dialog">
+        <span id="incident-result-label" class="eyebrow"></span>
+        <h2 id="incident-result-title"></h2>
+        <p id="incident-result-description"></p>
+        <section class="incident-debrief" aria-labelledby="incident-debrief-heading">
+          <h3 id="incident-debrief-heading">Debrief táctico</h3>
+          <div class="incident-debrief-grid">
+            <section class="incident-debrief-column" aria-labelledby="incident-debrief-good-heading">
+              <h4 id="incident-debrief-good-heading">Qué hiciste bien</h4>
+              <ul id="incident-debrief-good"></ul>
+            </section>
+            <section class="incident-debrief-column" aria-labelledby="incident-debrief-improve-heading">
+              <h4 id="incident-debrief-improve-heading">Qué puedes mejorar</h4>
+              <ul id="incident-debrief-improve"></ul>
+            </section>
+          </div>
+          <p class="incident-result-lesson"><strong>Lección del nivel:</strong> <span id="incident-result-lesson">{{ incident_lesson }}</span></p>
+        </section>
+        <div class="incident-result-actions">
+          <button id="incident-retry" class="quiet-button" type="button">Reintentar</button>
+          <button id="incident-result-guide" class="guide-launch-button" type="button" hidden>Guía de Contraataque</button>
+          <a class="button" href="{{ url_for('analytics') }}">Resultados y métricas</a>
+        </div>
+      </section>
+    </dialog>
+  </main>
+  <script src="{{ url_for('static', filename='js/incident_terminal.js') }}" defer></script>
+</body>
+</html>

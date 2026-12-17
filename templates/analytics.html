@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Resultados y métricas · Ertpo External Attackers{% endblock %}
+{% block body_class %}analytics-theme{% endblock %}
+{% block content %}
+<div class="page-heading analytics-heading">
+  <div>
+    <div class="eyebrow">RESULTADOS DE LA RONDA</div>
+    <h1>Resultados y métricas</h1>
+    <p>Revisa tus decisiones, aciertos y oportunidades de mejora de esta ronda.</p>
+  </div>
+  {% if not locked %}
+  <div class="button-row">
+    <a class="button" href="{{ url_for('export_data', file_format='csv') }}">Descargar CSV</a>
+    <a class="button secondary" href="{{ url_for('export_data', file_format='json') }}">Descargar JSON</a>
+    <a class="button secondary" href="{{ url_for('export_incident_attempts') }}">Exportar intentos anónimos (CSV)</a>
+  </div>
+  {% endif %}
+</div>
+{% if locked %}
+<section class="panel results-locked" role="status" aria-live="polite">
+  <span class="lock-icon" aria-hidden="true">⌑</span>
+  <h2>Resultados bloqueados</h2>
+  <p>Revisa o responde los {{ progress.pending_count }} mensajes pendientes de la ronda actual para habilitar las métricas.</p>
+  <a class="button" href="{{ url_for('receiver') }}">Abrir bandeja de análisis</a>
+</section>
+{% else %}
+<div id="analytics-data">
+  <section id="metric-cards" class="analytics-kpis" aria-label="Resumen de tus resultados"></section>
+
+  <div class="grid two-col analytics-charts">
+    <section class="card chart-card">
+      <div class="chart-heading">
+        <div><span class="chart-index">01</span><h2>Resumen de tus decisiones</h2></div>
+        <p>Aciertos frente a equivocaciones</p>
+      </div>
+      <div class="chart-content decision-chart-content">
+        <canvas id="decision-chart" role="img" aria-label="Gráfico de aciertos y equivocaciones"></canvas>
+        <div id="decision-legend" class="chart-legend" aria-label="Detalle de decisiones"></div>
+      </div>
+    </section>
+    <section class="card chart-card">
+      <div class="chart-heading">
+        <div><span class="chart-index">02</span><h2>Tipos de mensajes en la ronda</h2></div>
+        <p>Distribución según lo que contenía cada correo</p>
+      </div>
+      <canvas id="type-chart" role="img" aria-label="Gráfico de tipos de mensajes en español"></canvas>
+    </section>
+  </div>
+
+  <section class="card tactical-results" aria-labelledby="tactical-heading">
+    <div class="review-results-heading">
+      <div>
+        <div class="eyebrow">EVALUACIÓN TÁCTICA</div>
+        <h2 id="tactical-heading">Desempeño por nivel</h2>
+      </div>
+    </div>
+    <div id="incident-level-results" class="incident-level-results"></div>
+    <h3 class="attempts-heading">Detalle anonimizado por intento</h3>
+    <div id="incident-attempt-results" class="incident-attempt-results"></div>
+    <p id="incident-attempts-empty" class="empty-state" hidden>Aún no hay intentos de contención registrados.</p>
+  </section>
+
+  <section class="card review-results">
+    <div class="review-results-heading">
+      <div>
+        <div class="eyebrow">REVISIÓN MENSAJE POR MENSAJE</div>
+        <h2>Cómo te fue en cada correo</h2>
+      </div>
+      <span id="review-count" class="review-count"></span>
+    </div>
+    <div class="review-table-wrap">
+      <table class="review-table">
+        <thead>
+          <tr>
+            <th scope="col">Correo</th>
+            <th scope="col">Qué era realmente</th>
+            <th scope="col">Tu decisión</th>
+            <th scope="col">Resultado</th>
+          </tr>
+        </thead>
+        <tbody id="review-rows"></tbody>
+      </table>
+      <p id="review-empty" class="empty-state" hidden>No hay mensajes evaluados en esta ronda.</p>
+    </div>
+  </section>
+  <p id="analytics-status" class="status" role="status" aria-live="polite"></p>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if not locked %}<script src="{{ url_for('static', filename='js/analytics.js') }}" defer></script>{% endif %}{% endblock %}

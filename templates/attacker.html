@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Simulaciones · Ertpo External Attackers{% endblock %}
+{% block body_class %}simulation-theme{% endblock %}
+{% block content %}
+<section class="page-heading simulation-heading">
+  <div>
+    <div class="eyebrow">ENTORNO DE PRUEBAS · EJERCICIOS CONTROLADOS</div>
+    <h1>Laboratorio de simulación</h1>
+    <p>Diseña escenarios controlados para evaluar la detección de amenazas por correo electrónico.</p>
+  </div>
+</section>
+
+<div class="simulation-layout">
+  <section class="panel configuration-panel">
+    <div class="section-heading">
+      <div><span class="section-index">01</span><h2>Configuración del ejercicio</h2></div>
+      <span class="panel-caption">Parámetros de la ronda</span>
+    </div>
+    <form id="simulation-form">
+      <label for="mode">Modo de simulación</label>
+      <select id="mode" name="mode">
+        <option value="campaign_mixed">Campaña mixta aleatoria</option>
+        {% for mode in modes %}<option value="{{ mode }}">{{ mode_names[mode] }}</option>{% endfor %}
+      </select>
+
+      <div id="campaign-fields">
+        <div class="form-grid">
+          <div>
+            <label for="count">Cantidad de mensajes</label>
+            <input id="count" name="count" type="number" min="1" max="50" value="3" required>
+            <small class="input-hint">Entre 1 y 50 mensajes por ronda.</small>
+          </div>
+          <div id="attack-count-field">
+            <label for="attack-count">Mensajes sospechosos</label>
+            <input id="attack-count" name="attack_count" type="number" min="0" max="3" value="1">
+            <small class="input-hint">El resto serán mensajes normales.</small>
+          </div>
+        </div>
+      </div>
+
+      <div id="context-field">
+        <label for="context">Contexto / Motivo del correo</label>
+        <select id="context" name="context">
+          {% for context in contexts %}<option value="{{ context }}">{{ context }}</option>{% endfor %}
+        </select>
+        <small class="input-hint">El asunto y el contenido formal se redactan automáticamente para este contexto.</small>
+      </div>
+
+      <div id="campaign-hint" class="scenario-hint">
+        Los mensajes se redactan automáticamente según el contexto; las amenazas se eligen al azar y usan instituciones ficticias.
+      </div>
+      <label class="check-row" for="replace-existing">
+        <input id="replace-existing" name="replace_existing" type="checkbox" checked>
+        <span><strong>Reemplazar correos anteriores</strong><small>La bandeja conservará solo los mensajes de esta nueva ronda.</small></span>
+      </label>
+
+      <button id="start-simulation" class="primary-button" type="submit">Iniciar simulación <span aria-hidden="true">→</span></button>
+      <p class="status" id="simulation-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <aside class="panel summary-panel">
+    <div class="summary-icon" aria-hidden="true">◎</div>
+    <div class="eyebrow">RESUMEN DE CONFIGURACIÓN</div>
+    <h2 id="summary-mode">Campaña mixta aleatoria</h2>
+    <dl class="summary-list">
+      <div><dt>Mensajes por generar</dt><dd id="summary-count">3</dd></div>
+      <div><dt>Mensajes sospechosos</dt><dd id="summary-attacks">1</dd></div>
+      <div><dt>Mensajes normales</dt><dd id="summary-normal">2</dd></div>
+      <div><dt>Contexto</dt><dd id="summary-context">Trabajo</dd></div>
+      <div><dt>Ronda anterior</dt><dd id="summary-replace">Se reemplazará</dd></div>
+    </dl>
+    <p id="summary-description" class="summary-description">Se combinarán mensajes cotidianos con escenarios escogidos al azar para revisar la bandeja.</p>
+    <div class="safe-callout">
+      <span class="safe-dot" aria-hidden="true"></span>
+      <p>Entorno aislado — Los mensajes son sintéticos. No se envían correos reales ni se ejecutan archivos adjuntos.</p>
+    </div>
+    <a class="text-link" href="{{ url_for('receiver') }}">Abrir bandeja de análisis <span aria-hidden="true">→</span></a>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/attacker.js') }}" defer></script>{% endblock %}

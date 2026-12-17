@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Ertpo External Attackers · Simulación defensiva{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">E</span><span class="brand-name">Ertpo External Attackers</span><span class="brand-caption">SECURITY OPERATIONS</span></a>
+    <nav class="nav" aria-label="Navegación principal">
+      <a class="{% if request.endpoint == 'attacker' or request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('attacker') }}">
+        <span>Simulaciones</span><small>Crear y configurar ejercicios.</small>
+      </a>
+      <a class="{% if request.endpoint == 'receiver' %}active{% endif %}" href="{{ url_for('receiver') }}">
+        <span>Análisis de correos</span><small>Examinar mensajes y detectar amenazas.</small>
+      </a>
+      <a id="analytics-nav"
+         class="{% if request.endpoint == 'analytics' %}active{% endif %}"
+         href="{{ url_for('analytics') }}"
+         data-pending-count="{{ round_progress.pending_count }}"
+         {% if round_progress.pending_count %}aria-disabled="true" tabindex="-1"{% endif %}>
+        <span>Resultados y métricas</span>
+        <small>{% if round_progress.pending_count %}Bloqueado · faltan {{ round_progress.pending_count }} mensajes por revisar.{% else %}Consultar estadísticas y resultados.{% endif %}</small>
+      </a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <script src="{{ url_for('static', filename='js/navigation.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
