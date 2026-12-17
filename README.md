@@ -1,53 +1,32 @@
-# Ertpo External Attackers
+Actúa como un ingeniero de software y redactor técnico especializado en documentación de proyectos de ciberseguridad y tesis de grado.
 
-Aplicación local de formación para observar cómo una bandeja puede clasificar
-correos sintéticos. No envía mensajes, no crea archivos ejecutables y nunca
-visita los enlaces que muestra: el análisis de URL se limita a procesar texto.
+Tu tarea es redactar una versión mejorada, clara, bien estructurada y fácil de leer del archivo `README.md` para el proyecto **Ertpo External Attackers** (repositorio `https://github.com/nicolasactrabajo/Ertpo-External-Attackers.git`).
 
-## Requisitos y ejecución
+Contexto y reglas obligatorias del proyecto:
+1. Es una aplicación web local en Python/Flask para entrenamiento y análisis en DFIR (respuesta a incidentes) y clasificación de correos sintéticos.
+2. Opera 100 % en entorno local, en navegador, sin interacción con el sistema operativo real del host, sin enviar correos reales, sin crear archivos ejecutables y sin realizar solicitudes de red externas ni visitar URLs mostradas (el análisis de enlaces se limita a procesar texto).
+3. Mantiene estética tipo SOC (`#0B1220`), 6 niveles con restricciones de tiempo alineadas a NIST SP 800-61 (entre 75 s y 165 s) y flujo estricto por terminal/comandos.
+4. `core/emulator.py` es de solo lectura: NO proponer ni asumir cambios estructurales sobre su lógica central.
+5. Las vistas y funcionalidades incluyen:
+   - **Simulaciones:** escenarios individuales y campañas mixtas (hasta 50 mensajes) con remitentes ficticios, dominios reservados y cantidad configurable de amenazas aleatorias, con opción de reemplazar o conservar la ronda anterior.
+   - **Receptor:** investigación sin revelar la etiqueta real, revelación de auditoría, clics interceptados con veredicto educativo (un clic inseguro marca el mensaje como comprometido y bloqueado de forma irreversible, sin abrir destinos externos) y limpieza de ronda.
+   - **Analítica:** se habilita al completar toda la ronda; muestra métricas de clasificación (aciertos, fallos, falsos positivos/negativos, exposición a clics inseguros), métricas de precisión táctica, tiempos, errores y secuencias anonimizadas por categoría de acción (sin guardar comandos literales ni identidad personal), *debriefing* post-incidente vinculado a fases de NIST SP 800-61 y exportación segura en CSV/JSON con escape anti-fórmulas y protección CSRF en peticiones `POST`.
+6. Requisitos y ejecución en Windows/PowerShell:
+   - Python 3.10 o superior.
+   - Comandos exactos:
+     `py -m venv .venv`
+     `.\.venv\Scripts\Activate.ps1`
+     `pip install -r requirements.txt`
+     `flask --app app run --debug`
+   - URL local: `http://127.0.0.1:5000`.
+   - Base local `data/telemetry.db` creada en el primer arranque y variable de entorno `ERTPO_SECRET_KEY` para el secreto de sesión.
+7. Pruebas automatizadas:
+   - `py -m unittest discover -s tests -v`
+8. Estructura de carpetas presente en el proyecto:
+   - `app.py`, `core/`, `data/`, `static/`, `templates/`, `tests/`, `README.md`, `requirements.txt`.
 
-Se recomienda Python 3.10 o posterior.
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-flask --app app run --debug
-```
-
-Abre `http://127.0.0.1:5000`. La base `data/telemetry.db` se crea en el primer
-arranque. Para cambiar el secreto de sesión, define `ERTPO_SECRET_KEY` en el
-entorno antes de iniciar Flask.
-
-## Vistas
-
-- **Simulaciones:** los escenarios individuales generan un único mensaje con
-  asunto, contenido formal y remitente ficticio según el contexto elegido. Las
-  campañas mixtas comparten el selector de contexto y generan hasta 50 mensajes
-  con remitentes de instituciones ficticias y una cantidad configurable de
-  amenazas aleatorias. Por defecto, una nueva simulación reemplaza la ronda
-  anterior; se puede desactivar el reemplazo en el formulario.
-- **Receptor:** investiga sin ver la etiqueta real; puede revelar la auditoría
-  o pulsar enlaces interceptados para recibir un veredicto educativo. También
-  permite limpiar la ronda. Un clic inseguro fija el mensaje como comprometido
-  y bloqueado, y no puede revertirse como seguro ni liberarse. Los clics se
-  registran, pero nunca abren destinos externos.
-- **Analítica:** se habilita cuando se respondieron todos los mensajes de la
-  ronda. Muestra aciertos, fallos, amenazas detectadas, falsos positivos y
-  negativos, exposición a clics inseguros y gráficos locales; permite exportar
-  CSV o JSON una vez desbloqueada. También resume por nivel los intentos de
-  contención, su tiempo, precisión táctica y errores. Las secuencias registran
-  solo categorías de acciones, sin guardar los comandos escritos ni asociar
-  identidad personal; el envío permanece en la aplicación local y protegido
-  por CSRF. Los intentos pueden descargarse como CSV anonimizado con escape de
-  fórmulas, y la guía de respuesta vincula cada escenario con fases de
-  referencia de NIST SP 800-61.
-
-Todos los POST requieren el token CSRF de la sesión. Las direcciones de ejemplo
-usan dominios reservados y no se realizan solicitudes de red.
-
-## Pruebas
-
-```powershell
-py -m unittest discover -s tests -v
-```
+Instrucciones de redacción:
+- Escribe en español claro, preciso y profesional, apto para acompañar un trabajo de tesis sin sonar inflado ni inventar funciones que no existan.
+- Usa encabezados, viñetas breves y bloques de código bien formateados para que sea fácil de leer de un vistazo.
+- Evita párrafos largos y densos; prioriza la claridad técnica y la trazabilidad con el código.
+- Entrega únicamente el contenido final listo para copiar en `README.md`.
